@@ -1,0 +1,117 @@
+use crate::math::{
+    Ray,
+    Point,
+    Vec3,
+    Vec3Like,
+    Interval,
+    INFINITY,
+    random
+};
+use super::color::*;
+use crate::geometry::{HitRecord, Hittable};
+use std::fs::File;
+use std::io::Write;
+
+pub(crate) struct Camera {
+    pub(crate) aspect_ratio: f64,
+    pub(crate) image_width: i32,
+    pub(crate) samples_per_pixel: i32,
+    pub(crate) max_depth: i32,
+
+    image_height: i32,
+    pixel_samples_scale: f64,
+    center: Point,
+    pixel00_loc: Point,
+    pixel_delta_u: Vec3,
+    pixel_delta_v: Vec3
+}
+
+impl Camera {
+    fn initialize(&mut self) {
+        self.image_height = (self.image_width as f64/self.aspect_ratio) as i32;
+        self.image_height = if self.image_height < 1 { 1 } else { self.image_height };
+
+        self.pixel_samples_scale = 1./ self.samples_per_pixel as f64;
+
+        self.center = Point::zero();
+
+        // Determine viewport dimensions
+        let focal_length: f64 = 1.;
+        let viewport_height: f64 = 2.;
+        let viewport_width:f64 = viewport_height * (self.image_width as f64/self.image_height as f64);
+        
+        // Calculate the vectors across the horizontal and down the vertical edges.
+        let viewport_u: Vec3 = Vec3::from_xyz(viewport_width, 0., 0.);
+        let viewport_v: Vec3 = Vec3::from_xyz(0., -viewport_height, 0.);
+
+        // Calculate the horizontal and vertical delta vectors from pixel to pixel.
+        self.pixel_delta_u  = viewport_u / (self.image_width as f64); 
+        self.pixel_delta_v  = viewport_v / (self.image_height as f64); 
+
+        // Calculate the location of the upper left pixel.
+        let viewport_upper_left: Point = self.center - Vec3::from_xyz(0., 0., focal_length) - viewport_u/2. - viewport_v/2.;
+        self.pixel00_loc = viewport_upper_left + 0.5 * (self.pixel_delta_u + self.pixel_delta_v);
+    }
+
+    fn ray_color(r: &Ray, depth: i32, world: &dyn Hittable) -> Color {
+        if depth <= 0 {
+            return Color::zero();
+        }
+        let mut hit_record: HitRecord = HitRecord::default();
+
+        if world.hit(r, &Interval::create(0.001, INFINITY), &mut hit_record) {
+            let direction = Vec3::random_on_hemisphere(&hit_record.normal);
+            return 0.5 * Self::ray_color(&Ray::create(hit_record.p, direction), depth - 1, world);
+            //return 0.5 * (hit_record.normal.to::<Color>() + Color::from_xyz(1., 1., 1.));
+        }
+
+        let unit_direction = r.direction().normalize();
+        let a = 0.5 * (unit_direction.y() + 1.0);
+        (1.0 - a) * Color::from_xyz(1.0, 1.0, 1.0) + a * Color::from_xyz(0.5, 0.7, 1.0)
+    }
+
+    fn get_ray(&self, i: i32, j: i32) -> Ray {
+        // Construct a camera ray originating from the origin and directed at randomly sampled
+        // point around the pixel location i, j.
+        let offset: Vec3 = Self::sample_square();
+        let pixel_sample: Point = self.pixel00_loc 
+                        + ((i as f64 + offset.x()) * self.pixel_delta_u)
+                        + ((j as f64 + offset.y()) * self.pixel_delta_v);
+
+        let ray_origin: Point = self.center;
+        let ray_direction: Vec3 = pixel_sample - ray_origin;
+
+        Ray::create(ray_origin, ray_direction)
+    }
+
+    fn sample_square() -> Vec3 {
+        // Returns the vector to a random point in the [-.5,-.5]-[+.5,+.5] unit square.
+        Vec3::from_xyz(random() - 0.5, random() - 0.5, 0.)
+    }
+
+    pub(crate) fn new() -> Camera {
+        Camera{aspect_ratio: 1., image_width: 100, samples_per_pixel: 10, max_depth: 10, image_height: 100, pixel_samples_scale: 0., center: Point::zero(), pixel00_loc: Point::zero(), pixel_delta_u: Vec3::zero(), pixel_delta_v: Vec3::zero()}
+    }
+
+    pub(crate) fn render(&mut self, world: &dyn Hittable) {
+        self.initialize();
+
+        let mut file: File = File::create("images/image.ppm").expect("An image file should be opened");
+
+        writeln!(file, "P3\n{0} {1}\n255", self.image_width, self.image_height).expect("It should be possible to write the header of the image file");
+
+        for j in 0..self.image_height {
+            println!("Scanlines remaining: {}", self.image_height-j);
+            for i in 0..self.image_width {
+                let mut pixel_color: Color = Color::zero();
+                for sample in 0..self.samples_per_pixel {
+                    let r: Ray = self.get_ray(i, j);
+                    pixel_color += Self::ray_color(&r, self.max_depth, world);
+                }
+
+                write_color(&file, &(pixel_color * self.pixel_samples_scale));
+            }
+        }
+        println!("Done !");
+    }
+}

@@ -1,5 +1,5 @@
 use super::vec3like::macros::*;
-use crate::Vec3;
+use super::Vec3;
 
 #[derive(Copy, Clone)]
 pub(crate) struct Point {

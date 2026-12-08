@@ -1,5 +1,5 @@
-use super::point::Point;
-use super::vec3::Vec3;
+use super::Point;
+use super::Vec3;
 
 pub(crate) struct Ray {
     origin: Point,

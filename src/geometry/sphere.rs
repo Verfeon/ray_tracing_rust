@@ -1,10 +1,11 @@
-use super::hittable::Hittable;
-use super::hittable::HitRecord;
+use super::Hittable;
+use super::HitRecord;
 use crate::math::{
-    vec3like::vec3like::Vec3Like,
-    point::Point,
-    ray::Ray,
-    vec3::Vec3
+    Vec3Like,
+    Point,
+    Ray,
+    Vec3,
+    Interval
 };
 
 
@@ -20,7 +21,7 @@ impl Sphere  {
 }
 
 impl Hittable for Sphere {
-    fn hit(&self, r: &Ray, ray_tmin: f64, ray_tmax: f64, hit_record: &mut HitRecord) -> bool {
+    fn hit(&self, r: &Ray, ray_t: &Interval, hit_record: &mut HitRecord) -> bool {
         let oc: Vec3 = self.center - r.origin();
         let a: f64 = r.direction().length_squared();
         let h: f64 = r.direction().dot(&oc);
@@ -33,9 +34,9 @@ impl Hittable for Sphere {
 
         // Find the nearest root that lies in the acceptable range.
         let mut root = (h - sqrtd) / a;
-        if root <= ray_tmin || root >= ray_tmax {
+        if !ray_t.surrounds(root) {
             root = (h + sqrtd) / a;
-            if root <= ray_tmin || root >= ray_tmax {
+            if !ray_t.surrounds(root) {
                 return false;
             }
         }

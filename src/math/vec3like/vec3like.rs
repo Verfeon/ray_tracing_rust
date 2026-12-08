@@ -1,9 +1,15 @@
+use crate::math::{random, random_range};
+
 pub(crate) trait Vec3Like : Sized + Copy {
     fn x(&self) -> f64;
     fn y(&self) -> f64;
     fn z(&self) -> f64;
 
     fn from_xyz(x: f64, y: f64, z: f64) -> Self;
+
+    fn to<T: Vec3Like>(&self) -> T {
+        T::from_xyz(self.x(), self.y(), self.z())
+    }
 
     fn zero() -> Self {
         Self::from_xyz(0.0, 0.0, 0.0)
@@ -17,7 +23,7 @@ pub(crate) trait Vec3Like : Sized + Copy {
         Self::from_xyz(
             self.y() * other.z() - self.z() * other.y(),
             self.z() * other.x() - self.x() * other.z(),
-            self.x() * other.y() - self.y() - other.x()
+            self.x() * other.y() - self.y() * other.x()
         )
     }
 
@@ -36,5 +42,13 @@ pub(crate) trait Vec3Like : Sized + Copy {
             self.y()/len,
             self.z()/len
         )
+    }
+
+    fn random<T: Vec3Like>() -> T {
+        T::from_xyz(random(), random(), random())
+    }
+
+    fn random_range<T: Vec3Like>(min: f64, max: f64) -> T {
+        T::from_xyz(random_range(min, max), random_range(min, max), random_range(min, max))
     }
 }

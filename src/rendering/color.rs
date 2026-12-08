@@ -1,5 +1,5 @@
 use crate::math::vec3like::macros::*;
-use crate::math::vec3like::vec3like::Vec3Like;
+use crate::math::{Interval, Vec3Like};
 use std::io::Write;
 
 #[derive(Clone, Copy)]
@@ -35,9 +35,11 @@ impl_scalar_div_assign_vec3like!(Color);
 impl_display_vec3like!(Color);
 
 pub(crate) fn write_color(mut f: &std::fs::File, color: &Color) {
-    let r_byte: i32 = (color.r * 255.999) as i32;
-    let g_byte: i32 = (color.g * 255.999) as i32;
-    let b_byte: i32 = (color.b * 255.999) as i32;
+    // Translate the [0, 1] component values to the byte range [0, 255].
+    let intensity: Interval = Interval::create(0., 1.);
+    let r_byte: u8 = (255. * intensity.clamp(color.r)) as u8;
+    let g_byte: u8 = (255. * intensity.clamp(color.g)) as u8;
+    let b_byte: u8 = (255. * intensity.clamp(color.b)) as u8;
 
     writeln!(f, "{0} {1} {2}", r_byte, g_byte, b_byte).expect("Couldn't write in file");
 }

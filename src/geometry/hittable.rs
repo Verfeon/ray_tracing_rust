@@ -1,10 +1,12 @@
 use crate::math::{
-    vec3like::vec3like::Vec3Like,
-    point::Point,
-    vec3::Vec3,
-    ray::Ray
+    Vec3Like,
+    Point,
+    Vec3,
+    Ray,
+    Interval
 };
 
+#[derive(Clone)]
 pub(crate) struct HitRecord {
     pub p: Point,
     pub normal: Vec3,
@@ -32,5 +34,5 @@ impl HitRecord {
 }
 
 pub(crate) trait Hittable {
-    fn hit(&self, r: &crate::math::ray::Ray, ray_tmin: f64, ray_tmax: f64, hit_record: &mut HitRecord) -> bool;
+    fn hit(&self, r: &Ray, ray_t: &Interval, hit_record: &mut HitRecord) -> bool;
 }
