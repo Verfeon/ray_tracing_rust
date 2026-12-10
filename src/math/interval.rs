@@ -6,12 +6,14 @@ pub(crate) struct Interval {
     max: f64
 }
 
-impl Interval {
-    pub(crate) fn default() -> Interval {
+impl Default for Interval {
+    fn default() -> Interval {
         Interval { min: INFINITY, max: -INFINITY }
     }
+}
 
-    pub(crate) fn create(min: f64, max: f64) -> Interval {
+impl Interval {
+    pub(crate) fn new(min: f64, max: f64) -> Interval {
         Interval { min, max }
     }
 

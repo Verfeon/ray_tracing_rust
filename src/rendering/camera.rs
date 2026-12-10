@@ -26,6 +26,14 @@ pub(crate) struct Camera {
     pixel_delta_v: Vec3
 }
 
+impl Default for Camera {
+    fn default() -> Camera {
+        Camera{aspect_ratio: 16./9., image_width: 400, samples_per_pixel: 100, max_depth: 50, 
+        image_height: 1, pixel_samples_scale: 0., center: Point::zero(), 
+        pixel00_loc: Point::zero(), pixel_delta_u: Vec3::zero(), pixel_delta_v: Vec3::zero()}
+    }
+}
+
 impl Camera {
     fn initialize(&mut self) {
         self.image_height = (self.image_width as f64/self.aspect_ratio) as i32;
@@ -57,12 +65,13 @@ impl Camera {
         if depth <= 0 {
             return Color::zero();
         }
-        let mut hit_record: HitRecord = HitRecord::default();
 
-        if world.hit(r, &Interval::create(0.001, INFINITY), &mut hit_record) {
-            let direction = Vec3::random_on_hemisphere(&hit_record.normal);
-            return 0.5 * Self::ray_color(&Ray::create(hit_record.p, direction), depth - 1, world);
-            //return 0.5 * (hit_record.normal.to::<Color>() + Color::from_xyz(1., 1., 1.));
+        if let Some(hit_record) = world.hit(r, &Interval::new(0.001, INFINITY)) {
+            let attenuation: &mut Color = &mut Color::zero();
+            if let Some(scattered) = hit_record.mat.scatter(r, &hit_record, attenuation) {
+                return *attenuation * Camera::ray_color(&scattered, depth-1, world);
+            }
+            return Color::zero();
         }
 
         let unit_direction = r.direction().normalize();
@@ -81,7 +90,7 @@ impl Camera {
         let ray_origin: Point = self.center;
         let ray_direction: Vec3 = pixel_sample - ray_origin;
 
-        Ray::create(ray_origin, ray_direction)
+        Ray::new(ray_origin, ray_direction)
     }
 
     fn sample_square() -> Vec3 {
@@ -89,8 +98,8 @@ impl Camera {
         Vec3::from_xyz(random() - 0.5, random() - 0.5, 0.)
     }
 
-    pub(crate) fn new() -> Camera {
-        Camera{aspect_ratio: 1., image_width: 100, samples_per_pixel: 10, max_depth: 10, image_height: 100, pixel_samples_scale: 0., center: Point::zero(), pixel00_loc: Point::zero(), pixel_delta_u: Vec3::zero(), pixel_delta_v: Vec3::zero()}
+    pub(crate) fn new(aspect_ratio: f64, image_width: i32, samples_per_pixel: i32, max_depth: i32) -> Camera {
+        Camera{aspect_ratio, image_width, samples_per_pixel, max_depth, ..Self::default()}
     }
 
     pub(crate) fn render(&mut self, world: &dyn Hittable) {

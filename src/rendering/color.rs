@@ -34,12 +34,24 @@ impl_scalar_div_assign_vec3like!(Color);
 
 impl_display_vec3like!(Color);
 
+pub(crate) fn linear2gamma(linear_component: f64) -> f64 {
+    if linear_component > 0. {
+        return linear_component.sqrt();
+    }
+
+    return 0.;
+}
+
 pub(crate) fn write_color(mut f: &std::fs::File, color: &Color) {
+    // Apply a linear to gamma transform for gamma 2
+    let r: f64 = linear2gamma(color.r);
+    let g: f64 = linear2gamma(color.g);
+    let b: f64 = linear2gamma(color.b);
     // Translate the [0, 1] component values to the byte range [0, 255].
-    let intensity: Interval = Interval::create(0., 1.);
-    let r_byte: u8 = (255. * intensity.clamp(color.r)) as u8;
-    let g_byte: u8 = (255. * intensity.clamp(color.g)) as u8;
-    let b_byte: u8 = (255. * intensity.clamp(color.b)) as u8;
+    let intensity: Interval = Interval::new(0., 1.);
+    let r_byte: u8 = (255. * intensity.clamp(r)) as u8;
+    let g_byte: u8 = (255. * intensity.clamp(g)) as u8;
+    let b_byte: u8 = (255. * intensity.clamp(b)) as u8;
 
     writeln!(f, "{0} {1} {2}", r_byte, g_byte, b_byte).expect("Couldn't write in file");
 }

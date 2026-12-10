@@ -7,7 +7,7 @@ pub(crate) struct Ray {
 }
 
 impl Ray {
-    pub fn create(origin : Point, direction : Vec3) -> Ray {
+    pub fn new(origin : Point, direction : Vec3) -> Ray {
         Ray{origin, direction}
     }
 

@@ -50,4 +50,21 @@ impl Vec3 {
             -on_unit_sphere
         }
     }
+
+    pub(crate) fn near_zero(&self) -> bool {
+        // Returns true if the vector is close to zero in all directions
+        let s: f64 = 1e-8;
+        self.x.abs() < s && self.y.abs() < s && self.z.abs() < s
+    }
+
+    pub(crate) fn reflect(vec: &Vec3, normal: &Vec3) -> Vec3 {
+        vec - 2.*vec.dot(normal) * normal
+    }
+
+    pub(crate) fn refract(vec: &Vec3, normal: &Vec3, etai_over_etat: f64) -> Vec3 {
+        let cos_theta = -vec.dot(normal).min(1.0);
+        let r_out_perp = etai_over_etat * (vec + cos_theta * normal);
+        let r_ou_parallel = -(1.0 - r_out_perp.length_squared()).abs().sqrt() * normal;
+         r_out_perp + r_ou_parallel
+    }
 }

@@ -1,22 +1,27 @@
-use crate::math::{
-    Vec3Like,
-    Point,
-    Vec3,
-    Ray,
-    Interval
-};
+use std::rc::Rc;
+
+use crate::{math::{
+    Interval, Point, Ray, Vec3, Vec3Like
+}, rendering::materials::Material};
 
 #[derive(Clone)]
 pub(crate) struct HitRecord {
     pub p: Point,
     pub normal: Vec3,
+    pub mat: Rc<dyn Material>,
     pub t: f64,
     pub front_face: bool
 }
 
 impl HitRecord {
-    pub fn default() -> HitRecord {
-        HitRecord{p: Point::zero(), normal: Vec3::zero(), t: 0., front_face: true}
+    pub fn new(p: Point, normal: Vec3, mat: Rc<dyn Material>, t: f64, front_face: bool) -> HitRecord {
+        HitRecord{p: p, normal: normal, mat: mat , t: t, front_face: front_face}
+    }
+
+    pub fn from_ray(r: &Ray, t: f64, outward_normal: Vec3, mat: Rc<dyn Material>) -> HitRecord {
+        let mut rec: HitRecord = HitRecord{p: r.at(t), normal: outward_normal, mat: mat , t: t, front_face: true};
+        rec.set_face_normal(r, &outward_normal);
+        rec
     }
 
     pub fn set_face_normal(&mut self, r:  &Ray, outward_normal: &Vec3) {
@@ -34,5 +39,5 @@ impl HitRecord {
 }
 
 pub(crate) trait Hittable {
-    fn hit(&self, r: &Ray, ray_t: &Interval, hit_record: &mut HitRecord) -> bool;
+    fn hit(&self, r: &Ray, ray_t: &Interval) -> Option<HitRecord>;
 }

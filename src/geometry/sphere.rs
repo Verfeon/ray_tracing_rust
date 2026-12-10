@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use super::Hittable;
 use super::HitRecord;
 use crate::math::{
@@ -7,28 +9,30 @@ use crate::math::{
     Vec3,
     Interval
 };
+use crate::rendering::materials::Material;
 
 
 pub(crate) struct Sphere {
     center: Point,
-    radius: f64
+    radius: f64,
+    mat: Rc<dyn Material>
 }
 
 impl Sphere  {
-    pub fn create(center: Point, radius: f64) -> Sphere {
-        Sphere{center, radius}
+    pub fn new(center: Point, radius: f64, mat: Rc<dyn Material>) -> Sphere {
+        Sphere{center, radius, mat}
     }
 }
 
 impl Hittable for Sphere {
-    fn hit(&self, r: &Ray, ray_t: &Interval, hit_record: &mut HitRecord) -> bool {
+    fn hit(&self, r: &Ray, ray_t: &Interval) -> Option<HitRecord> {
         let oc: Vec3 = self.center - r.origin();
         let a: f64 = r.direction().length_squared();
         let h: f64 = r.direction().dot(&oc);
         let c: f64 = oc.length_squared() - self.radius*self.radius;
         let discriminant: f64 = h*h - a*c;
         if discriminant < 0. {
-            return false;
+            return None;
         }
         let sqrtd: f64 = discriminant.sqrt();
 
@@ -37,15 +41,16 @@ impl Hittable for Sphere {
         if !ray_t.surrounds(root) {
             root = (h + sqrtd) / a;
             if !ray_t.surrounds(root) {
-                return false;
+                return None;
             }
         }
 
+        let outward_normal: Vec3 = (r.at(root) - self.center) / self.radius;
+        let mut hit_record: HitRecord = HitRecord::from_ray(r, root, outward_normal, self.mat.clone());
         hit_record.t = root;
         hit_record.p = r.at(root);
-        let outward_normal: Vec3 = (hit_record.p - self.center) / self.radius;
         hit_record.set_face_normal(r, &outward_normal);
         
-        true
+        Some(hit_record)
     } 
 }
