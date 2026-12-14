@@ -44,11 +44,11 @@ pub(crate) trait Vec3Like : Sized + Copy {
         )
     }
 
-    fn random<T: Vec3Like>() -> T {
-        T::from_xyz(random(), random(), random())
+    fn random() -> Self {
+        Self::from_xyz(random(), random(), random())
     }
 
-    fn random_range<T: Vec3Like>(min: f64, max: f64) -> T {
-        T::from_xyz(random_range(min, max), random_range(min, max), random_range(min, max))
+    fn random_range(min: f64, max: f64) -> Self {
+        Self::from_xyz(random_range(min, max), random_range(min, max), random_range(min, max))
     }
 }

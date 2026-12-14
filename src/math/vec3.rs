@@ -1,3 +1,5 @@
+use crate::math::{random, random_range};
+
 use super::vec3like::{Vec3Like, macros::*};
 
 #[derive(Debug, Clone, Copy)]
@@ -38,6 +40,15 @@ impl Vec3 {
             let lensq = p.length_squared();
             if 1e-160 < lensq && lensq <= 1. {
                 break p/(lensq.sqrt());
+            }
+        }
+    }
+    
+    pub(crate) fn random_in_unit_disk() -> Vec3 {
+        loop {
+            let p: Vec3 = Vec3::from_xyz(random_range(-1., 1.), random_range(-1., 1.), 0.);
+            if p.length_squared() < 1. {
+                return p;
             }
         }
     }
