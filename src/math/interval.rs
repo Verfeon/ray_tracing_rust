@@ -2,8 +2,8 @@ use crate::math::INFINITY;
 
 #[derive(Clone)]
 pub(crate) struct Interval {
-    min: f64,
-    max: f64
+    pub(crate) min: f64,
+    pub(crate) max: f64
 }
 
 impl Default for Interval {
@@ -17,12 +17,11 @@ impl Interval {
         Interval { min, max }
     }
 
-    pub(crate) fn min(&self) -> f64 {
-        self.min
-    }
+    pub(crate) fn merge(&self, other: &Interval) -> Interval {
+        let min: f64 = if self.min <= other.min {self.min} else {other.min};
+        let max: f64 = if self.max >= other.max {self.max} else {other.max};
 
-    pub(crate) fn max(&self) -> f64 {
-        self.max
+        Interval{min, max}
     }
 
     pub(crate) fn size(&self) -> f64 {
@@ -45,6 +44,11 @@ impl Interval {
         } else {
             x
         }
+    }
+
+    pub(crate) fn expand(&self, delta: f64) -> Interval {
+        let padding: f64 = delta/2.;
+        Interval { min: self.min - padding, max: self.max + padding }
     }
 }
 

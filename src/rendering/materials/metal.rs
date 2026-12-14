@@ -17,10 +17,11 @@ impl Material for Metal {
 
         *attenuation = self.albedo;
         
-        let scattered: Ray = Ray::new(hit_record.p, scattered_direction);
-        if scattered.direction().dot(&hit_record.normal) > 0. {
+        let scattered: Ray = Ray::with_time(hit_record.p, scattered_direction, r_in.time());
+        if scattered_direction.dot(&hit_record.normal) > 0. {
             return Some(scattered);
         }
+
         None
     }
 }

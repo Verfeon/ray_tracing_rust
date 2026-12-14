@@ -3,23 +3,32 @@ use super::Vec3;
 
 pub(crate) struct Ray {
     origin: Point,
-    direction: Vec3
+    direction: Vec3,
+    time: f64
 }
 
 impl Ray {
-    pub fn new(origin : Point, direction : Vec3) -> Ray {
-        Ray{origin, direction}
+    pub(crate) fn new(origin: Point, direction: Vec3) -> Ray {
+        Ray{origin, direction, time: 0.}
     }
 
-    pub fn origin(&self) -> Point {
+    pub(crate) fn with_time(origin: Point, direction: Vec3, time: f64) -> Ray {
+        Ray{origin, direction, time}
+    }
+
+    pub(crate) fn origin(&self) -> Point {
         self.origin
     }
 
-    pub fn direction(&self) -> Vec3 {
+    pub(crate) fn direction(&self) -> Vec3 {
         self.direction
     }
 
-    pub fn at(&self, t: f64) -> Point {
+    pub(crate) fn time(&self) -> f64 {
+        self.time
+    }
+
+    pub(crate) fn at(&self, t: f64) -> Point {
         self.origin + self.direction * t
     }
 }

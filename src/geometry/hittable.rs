@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::{math::{
+use crate::{geometry::Aabb, math::{
     Interval, Point, Ray, Vec3, Vec3Like
 }, rendering::materials::Material};
 
@@ -40,4 +40,6 @@ impl HitRecord {
 
 pub(crate) trait Hittable {
     fn hit(&self, r: &Ray, ray_t: &Interval) -> Option<HitRecord>;
+
+    fn bounding_box(&self) -> &Aabb;
 }

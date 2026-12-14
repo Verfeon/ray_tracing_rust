@@ -14,7 +14,7 @@ impl Material for Lambertian {
         }
 
         *attenuation = self.albedo;
-        Some(Ray::new(hit_record.p, scatter_direction))
+        Some(Ray::with_time(hit_record.p, scatter_direction, r_in.time()))
     }
 }
 
@@ -22,7 +22,6 @@ impl Default for Lambertian {
     fn default() -> Lambertian {
         Lambertian { albedo: Color::zero() }
     }
-
 }
 
 impl Lambertian {

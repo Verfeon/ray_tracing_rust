@@ -5,7 +5,7 @@ mod rendering;
 use std::rc::Rc;
 
 use crate::{
-    geometry::{HittableList, Sphere}, math::{Point, Vec3, Vec3Like, random, random_range}, rendering::{Camera, Color, materials::{Dielectric, Lambertian, Material, Metal}}
+    geometry::{BVHNode, HittableList, Sphere}, math::{Point, Vec3, Vec3Like, random, random_range}, rendering::{Camera, Color, materials::{Dielectric, Lambertian, Material, Metal}}
 };
 
 fn main() {
@@ -13,7 +13,7 @@ fn main() {
     let mut world: HittableList = HittableList::new();
 
     let material_ground: Rc<Lambertian> = Rc::new(Lambertian::new(&Color::from_xyz(0.5, 0.5, 0.5)));
-    world.add(Rc::new(Sphere::new(Point::from_xyz(0., -1000., -1.), 1000., material_ground)));
+    world.add(Rc::new(Sphere::new_stationary(Point::from_xyz(0., -1000., -1.), 1000., material_ground)));
 
     for a in -11..11 {
         for b in -11..11 {
@@ -27,35 +27,38 @@ fn main() {
                     // diffuse
                     let albedo: Color = Color::random() * Color::random();
                     sphere_material = Rc::new(Lambertian::new(&albedo));
-                    world.add(Rc::new(Sphere::new(center, 0.2, sphere_material)));
+                    let center2: Point = center + Vec3::from_xyz(0., random()*0.5, 0.);
+                    world.add(Rc::new(Sphere::new_stationary(center, 0.2, sphere_material)));
                 } else if choose_mat < 0.95 {
                     // metal
                     let albedo: Color = Color::random_range(0.5, 1.);
                     let fuzz: f64 = random_range(0., 0.5);
                     sphere_material = Rc::new(Metal::new(&albedo, fuzz));
-                    world.add(Rc::new(Sphere::new(center, 0.2, sphere_material)));
+                    world.add(Rc::new(Sphere::new_stationary(center, 0.2, sphere_material)));
                 } else {
                     // glass
                     sphere_material = Rc::new(Dielectric::new(1.5));
-                    world.add(Rc::new(Sphere::new(center, 0.2, sphere_material)));
+                    world.add(Rc::new(Sphere::new_stationary(center, 0.2, sphere_material)));
                 }
             }
         }
     }
 
     let material1: Rc<Dielectric> = Rc::new(Dielectric::new(1.5));
-    world.add(Rc::new(Sphere::new(Point::from_xyz(0., 1., 0.), 1., material1)));
+    world.add(Rc::new(Sphere::new_stationary(Point::from_xyz(0., 1., 0.), 1., material1)));
 
     let material2: Rc<Lambertian> = Rc::new(Lambertian::new(&Color::from_xyz(0.4, 0.2, 0.1)));
-    world.add(Rc::new(Sphere::new(Point::from_xyz(-4., 1., 0.), 1., material2)));
+    world.add(Rc::new(Sphere::new_stationary(Point::from_xyz(-4., 1., 0.), 1., material2)));
 
     let material3: Rc<Metal> = Rc::new(Metal::new(&Color::from_xyz(0.7, 0.6, 0.5), 0.0));
-    world.add(Rc::new(Sphere::new(Point::from_xyz(4., 1., 0.), 1., material3)));
+    world.add(Rc::new(Sphere::new_stationary(Point::from_xyz(4., 1., 0.), 1., material3)));
+
+    let BVH_world: BVHNode = BVHNode::new(world);
 
     let mut camera: Camera = Camera::default();
-    camera.image_width = 1200;
-    camera.samples_per_pixel = 500;
-    camera.max_depth = 50;
+    camera.image_width = 400;
+    camera.samples_per_pixel = 80;
+    camera.max_depth = 30;
 
     camera.vfov_deg = 20.;
     camera.lookfrom = Point::from_xyz(13., 2., 3.);
@@ -65,5 +68,5 @@ fn main() {
     camera.defocus_angle = 0.6;
     camera.focus_dist = 10.;
     
-    camera.render(&world);
+    camera.render(&BVH_world);
 }

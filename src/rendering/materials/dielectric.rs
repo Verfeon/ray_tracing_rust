@@ -26,8 +26,7 @@ impl Material for Dielectric {
             Vec3::refract(&unit_direction, &hit_record.normal, ri)
         };
 
-        Some(Ray::new(hit_record.p, direction))
-
+        Some(Ray::with_time(hit_record.p, direction, r_in.time()))
     }
 }
 

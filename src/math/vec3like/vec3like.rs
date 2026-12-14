@@ -7,12 +7,26 @@ pub(crate) trait Vec3Like : Sized + Copy {
 
     fn from_xyz(x: f64, y: f64, z: f64) -> Self;
 
+    fn from_value(x: f64) -> Self {
+        Self::from_xyz(x, x, x)
+    }
+
     fn to<T: Vec3Like>(&self) -> T {
         T::from_xyz(self.x(), self.y(), self.z())
     }
 
     fn zero() -> Self {
         Self::from_xyz(0.0, 0.0, 0.0)
+    }
+
+    fn axis(&self, n: i32) -> f64 {
+        if n == 1 {
+            self.y()
+        } else if n == 2 {
+            self.z()
+        } else {
+            self.x()
+        }
     }
 
     fn dot(&self, other: &Self) -> f64 {

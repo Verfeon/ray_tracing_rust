@@ -129,8 +129,9 @@ impl Camera {
 
         let ray_origin: Point = if self.defocus_angle <= 0. {self.center} else {self.defocus_disk_sample()};
         let ray_direction: Vec3 = pixel_sample - ray_origin;
+        let ray_time: f64 = random();
 
-        Ray::new(ray_origin, ray_direction)
+        Ray::with_time(ray_origin, ray_direction, ray_time)
     }
 
     fn sample_square() -> Vec3 {

@@ -14,3 +14,7 @@ pub(crate) fn random() -> f64 {
 pub(crate) fn random_range(min: f64, max: f64) -> f64 {
     rand::random_range(min..max)
 }
+
+pub(crate) fn random_i32(min: i32, max: i32) -> i32 {
+    rand::random_range(min..(max+1))
+}
