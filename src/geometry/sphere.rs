@@ -8,7 +8,8 @@ use crate::math::{
     Point,
     Ray,
     Vec3,
-    Interval
+    Interval,
+    PI
 };
 use crate::rendering::materials::Material;
 
@@ -20,20 +21,27 @@ pub(crate) struct Sphere {
     bbox: Aabb
 }
 
-impl Sphere  {
-    pub(crate) fn new_stationary(static_center: Point, radius: f64, mat: Rc<dyn Material>) -> Sphere {
+impl Sphere {
+    pub(crate) fn new_stationary<T: Material + 'static>(static_center: Point, radius: f64, mat: &Rc<T>) -> Sphere {
         let rvec: Vec3 = Vec3::from_value(radius);
         let bbox: Aabb = Aabb::with_point(&(static_center - rvec), &(static_center + rvec));
 
-        Sphere{center: Ray::new(static_center, Vec3::zero()), radius: radius.max(0.), mat, bbox}
+        Sphere{center: Ray::new(static_center, Vec3::zero()), radius: radius.max(0.), mat: mat.clone(), bbox}
     }
 
-    pub(crate) fn new_moving(center1: Point, center2: Point, radius: f64, mat: Rc<dyn Material>) -> Sphere {
+    pub(crate) fn new_moving<T: Material + 'static>(center1: Point, center2: Point, radius: f64, mat: &Rc<T>) -> Sphere {
         let rvec: Vec3 = Vec3::from_value(radius);
         let bbox1: Aabb = Aabb::with_point(&(center1 - rvec), &(center1 + rvec));
         let bbox2: Aabb = Aabb::with_point(&(center2 - rvec), &(center2 + rvec));
 
-        Sphere {center: Ray::new(center1, center2 - center1), radius: radius.max(0.), mat, bbox: Aabb::merge(&bbox1, &bbox2)}
+        Sphere {center: Ray::new(center1, center2 - center1), radius: radius.max(0.), mat: mat.clone(), bbox: Aabb::merge(&bbox1, &bbox2)}
+    }
+
+    pub(crate) fn get_uv(p: &Point) -> (f64, f64) {
+        let theta: f64 = (-p.y()).acos();
+        let phi: f64 = (-p.z()).atan2(p.x()) + PI;
+
+        (phi/(2.*PI), theta/PI)
     }
 }
 
@@ -60,7 +68,8 @@ impl Hittable for Sphere {
         }
 
         let outward_normal: Vec3 = (r.at(root) - current_center) / self.radius;
-        let mut hit_record: HitRecord = HitRecord::from_ray(r, root, outward_normal, self.mat.clone());
+        let (u, v) = Self::get_uv(&outward_normal.to::<Point>());
+        let mut hit_record: HitRecord = HitRecord::from_ray(r, root, outward_normal, self.mat.clone(), u, v);
         hit_record.t = root;
         hit_record.p = r.at(root);
         hit_record.set_face_normal(r, &outward_normal);

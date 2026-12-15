@@ -6,25 +6,27 @@ use crate::{geometry::Aabb, math::{
 
 #[derive(Clone)]
 pub(crate) struct HitRecord {
-    pub p: Point,
-    pub normal: Vec3,
-    pub mat: Rc<dyn Material>,
-    pub t: f64,
-    pub front_face: bool
+    pub(crate) p: Point,
+    pub(crate) normal: Vec3,
+    pub(crate) mat: Rc<dyn Material>,
+    pub(crate) t: f64,
+    pub(crate) u: f64,
+    pub(crate) v: f64,
+    pub(crate) front_face: bool
 }
 
 impl HitRecord {
-    pub fn new(p: Point, normal: Vec3, mat: Rc<dyn Material>, t: f64, front_face: bool) -> HitRecord {
-        HitRecord{p: p, normal: normal, mat: mat , t: t, front_face: front_face}
+    pub(crate) fn new(p: Point, normal: Vec3, mat: Rc<dyn Material>, t: f64, u: f64, v: f64, front_face: bool) -> HitRecord {
+        HitRecord{p, normal, mat , t, u, v, front_face}
     }
 
-    pub fn from_ray(r: &Ray, t: f64, outward_normal: Vec3, mat: Rc<dyn Material>) -> HitRecord {
-        let mut rec: HitRecord = HitRecord{p: r.at(t), normal: outward_normal, mat: mat , t: t, front_face: true};
+    pub(crate) fn from_ray(r: &Ray, t: f64, outward_normal: Vec3, mat: Rc<dyn Material>, u: f64, v: f64) -> HitRecord {
+        let mut rec: HitRecord = HitRecord{p: r.at(t), normal: outward_normal, mat, t, u, v, front_face: true};
         rec.set_face_normal(r, &outward_normal);
         rec
     }
 
-    pub fn set_face_normal(&mut self, r:  &Ray, outward_normal: &Vec3) {
+    pub(crate) fn set_face_normal(&mut self, r:  &Ray, outward_normal: &Vec3) {
         // Sets the hit record normal vector
         // NOTE: the parameter "outward_normal" is assumed to have unit length
 

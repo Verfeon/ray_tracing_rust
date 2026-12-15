@@ -149,10 +149,10 @@ impl Camera {
         Camera{aspect_ratio, image_width, samples_per_pixel, max_depth, vfov_deg, ..Self::default()}
     }
 
-    pub(crate) fn render(&mut self, world: &dyn Hittable) {
+    pub(crate) fn render(&mut self, world: &dyn Hittable, filename: &str) {
         self.initialize();
 
-        let mut file: File = File::create("images/image.ppm").expect("An image file should be opened");
+        let mut file: File = File::create(format!("images/{filename}.ppm")).expect("An image file should be opened");
 
         writeln!(file, "P3\n{0} {1}\n255", self.image_width, self.image_height).expect("It should be possible to write the header of the image file");
 

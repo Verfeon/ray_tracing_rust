@@ -1,7 +1,9 @@
-use crate::{geometry::HitRecord, math::{Ray, Vec3, Vec3Like as _}, rendering::{Color, materials::Material}};
+use std::rc::Rc;
+
+use crate::{geometry::HitRecord, math::{Ray, Vec3, Vec3Like as _}, rendering::{Color, materials::Material, textures::{SolidColor, Texture}}};
 
 pub(crate) struct Lambertian {
-    albedo: Color
+    tex: Rc<dyn Texture>
 }
 
 impl Material for Lambertian {
@@ -13,19 +15,23 @@ impl Material for Lambertian {
             scatter_direction = hit_record.normal;
         }
 
-        *attenuation = self.albedo;
+        *attenuation = self.tex.value(hit_record.u, hit_record.v, &hit_record.p);
         Some(Ray::with_time(hit_record.p, scatter_direction, r_in.time()))
     }
 }
 
 impl Default for Lambertian {
     fn default() -> Lambertian {
-        Lambertian { albedo: Color::zero() }
+        Lambertian { tex: Rc::new(SolidColor::new(Color::zero())) }
     }
 }
 
 impl Lambertian {
-    pub(crate) fn new(albedo: &Color) -> Lambertian {
-        Lambertian {albedo: *albedo}
+    pub(crate) fn new<T: Texture + 'static>(tex: &Rc<T>) -> Lambertian {
+        Lambertian {tex: tex.clone()}
+    }
+
+    pub(crate) fn from_color(albedo: &Color) -> Lambertian {
+        Lambertian {tex: Rc::new(SolidColor::new(*albedo))}
     }
 }
