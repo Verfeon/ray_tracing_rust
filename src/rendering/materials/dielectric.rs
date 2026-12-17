@@ -1,5 +1,3 @@
-use std::ops::RangeFrom;
-
 use crate::{geometry::HitRecord, math::{Ray, Vec3, Vec3Like, random}, rendering::{Color, materials::Material}};
 
 pub(crate) struct Dielectric {

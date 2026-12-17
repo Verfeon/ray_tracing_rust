@@ -1,7 +1,5 @@
 use std::{env, path::Path};
 
-use stb_image::image;
-
 pub(crate) struct RtwImage {
     fdata: Option<Vec<f32>>,
     bdata: Vec<u8>,

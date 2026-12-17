@@ -14,7 +14,9 @@ impl Default for Aabb {
 
 impl Aabb {
     pub(crate) fn new(x: &Interval, y: &Interval, z: &Interval) -> Aabb {
-        Aabb{x: x.clone(), y: y.clone(), z: z.clone()}
+        let mut bbox: Aabb = Aabb{x: x.clone(), y: y.clone(), z: z.clone()};
+        bbox.pad_to_minimum();
+        bbox
     }
 
     pub(crate) fn with_point(a: &Point, b: &Point) -> Aabb {
@@ -24,7 +26,10 @@ impl Aabb {
         let x: Interval = if a.x() <= b.x() {Interval::new(a.x(), b.x())} else {Interval::new(b.x(), a.x())};   
         let y: Interval = if a.y() <= b.y() {Interval::new(a.y(), b.y())} else {Interval::new(b.y(), a.y())};   
         let z: Interval = if a.z() <= b.z() {Interval::new(a.z(), b.z())} else {Interval::new(b.z(), a.z())};   
-        Aabb{x, y, z}
+        
+        let mut bbox: Aabb = Aabb{x, y, z};
+        bbox.pad_to_minimum();
+        bbox
     }
 
     pub(crate) fn merge(&self, other: &Aabb) -> Aabb {
@@ -88,4 +93,13 @@ impl Aabb {
 
         Some(interval)
     } 
+
+    fn pad_to_minimum(&mut self) {
+        // Adjusts th AABB so that no side is narrower than some delta, padding if necessary.
+
+        let delta: f64 = 0.0001;
+        if self.x.size() < delta {self.x = self.x.expand(delta);}
+        if self.y.size() < delta {self.y = self.y.expand(delta);}
+        if self.z.size() < delta {self.z = self.z.expand(delta);}
+    }
 }

@@ -1,6 +1,6 @@
 use std::{cmp::Ordering, rc::Rc};
 
-use crate::{geometry::{Aabb, HitRecord, Hittable, HittableList}, math::{Interval, Ray, random_i32}};
+use crate::{geometry::{Aabb, HitRecord, Hittable, HittableList}, math::{Interval, Ray}};
 
 pub(crate) struct BVHNode {
     left: Rc<dyn Hittable>,

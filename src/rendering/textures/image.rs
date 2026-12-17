@@ -1,11 +1,11 @@
 use crate::{math::{Interval, Point, Vec3Like}, rendering::{Color, RtwImage, textures::Texture}};
 
-pub(crate) struct Image {
+pub(crate) struct ImageTexture {
     image: RtwImage
 }
 
-impl Texture for Image {
-    fn value(&self, u: f64, v: f64, p: &Point) -> Color {
+impl Texture for ImageTexture {
+    fn value(&self, u: f64, v: f64, _p: &Point) -> Color {
         // If we have no texture data, then return solid cyan as a debugging aid.
         if self.image.height() <= 0 {return Color::from_xyz(0., 1., 1.);}
 
@@ -23,12 +23,12 @@ impl Texture for Image {
     }
 }
 
-impl Image {
-    pub(crate) fn new(image: RtwImage) -> Image {
-        Image { image }
+impl ImageTexture {
+    pub(crate) fn new(image: RtwImage) -> ImageTexture {
+        ImageTexture { image }
     }
 
-    pub(crate) fn from_str(image_filename: &str) -> Image {
-        Image { image: RtwImage::new(image_filename) }
+    pub(crate) fn from_str(image_filename: &str) -> ImageTexture {
+        ImageTexture { image: RtwImage::new(image_filename) }
     }
 }

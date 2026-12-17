@@ -2,7 +2,7 @@ use crate::math::{
     INFINITY, Interval, Point, Ray, Vec3, Vec3Like, deg2rad, random
 };
 use super::color::*;
-use crate::geometry::{HitRecord, Hittable};
+use crate::geometry::{Hittable};
 use std::fs::File;
 use std::io::Write;
 
@@ -160,7 +160,7 @@ impl Camera {
             println!("Scanlines remaining: {}", self.image_height-j);
             for i in 0..self.image_width {
                 let mut pixel_color: Color = Color::zero();
-                for sample in 0..self.samples_per_pixel {
+                for _sample in 0..self.samples_per_pixel {
                     let r: Ray = self.get_ray(i, j);
                     pixel_color += Self::ray_color(&r, self.max_depth, world);
                 }

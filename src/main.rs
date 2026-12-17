@@ -2,10 +2,10 @@ mod geometry;
 mod math;
 mod rendering;
 
-use std::{any::Any, rc::Rc};
+use std::rc::Rc;
 
 use crate::{
-    geometry::{BVHNode, HittableList, Sphere}, math::{Point, Vec3, Vec3Like, random, random_range}, rendering::{Camera, Color, materials::{Dielectric, Lambertian, Material, Metal}, textures::{Checker, Image}}
+    geometry::{BVHNode, HittableList, Quad, Sphere}, math::{Point, Vec3, Vec3Like, random, random_range}, rendering::{Camera, Color, materials::{Dielectric, Lambertian, Metal}, textures::{CheckerTexture, ImageTexture, NoiseTexture}}
 };
 
 fn bouncing_spheres() {
@@ -72,7 +72,7 @@ fn bouncing_spheres() {
 fn checkered_spheres() {
     let mut world: HittableList = HittableList::new();
 
-    let checker: Rc<Checker> = Rc::new(Checker::with_color(0.32, &Color::from_xyz(0.2, 0.3, 0.1), &Color::from_value(0.9)));
+    let checker: Rc<CheckerTexture> = Rc::new(CheckerTexture::with_color(0.32, &Color::from_xyz(0.2, 0.3, 0.1), &Color::from_value(0.9)));
     let material: Rc<Lambertian> = Rc::new(Lambertian::new(&checker));
 
     world.add(Rc::new(Sphere::new_stationary(Point::from_xyz(0., -10., 0.), 10., &material)));
@@ -96,7 +96,7 @@ fn checkered_spheres() {
 }
 
 fn earth() {
-    let earth_texture: Rc<Image> = Rc::new(Image::from_str("earthmap.jpg"));
+    let earth_texture: Rc<ImageTexture> = Rc::new(ImageTexture::from_str("earthmap.jpg"));
     let earth_surface: Rc<Lambertian> = Rc::new(Lambertian::new(&earth_texture));
     let globe: Sphere = Sphere::new_stationary(Point::zero(), 2., &earth_surface);
 
@@ -117,11 +117,72 @@ fn earth() {
     cam.render(&globe, "earth");
 }
 
+fn perlin_spheres() {
+    let mut world = HittableList::new();
+
+    let perlin_texture: Rc<NoiseTexture> = Rc::new(NoiseTexture::new(4.));
+    let perlin_material: Rc<Lambertian> = Rc::new(Lambertian::new(&perlin_texture));
+    world.add(Rc::new(Sphere::new_stationary(Point::from_xyz(0., -1000., 0.), 1000., &perlin_material)));
+    world.add(Rc::new(Sphere::new_stationary(Point::from_xyz(0., 2., 0.), 2., &perlin_material)));
+
+    let mut cam: Camera = Camera::default();
+
+    cam.aspect_ratio = 16./9.;
+    cam.image_width = 400;
+    cam.samples_per_pixel = 100;
+    cam.max_depth = 50;
+
+    cam.vfov_deg = 20.;
+    cam.lookfrom = Point::from_xyz(13., 2., 3.);
+    cam.lookat = Point::zero();
+    cam.view_up = Vec3::from_xyz(0., 1., 0.);
+
+    cam.defocus_angle = 0.;
+
+    cam.render(&world, "perlin_spheres");
+}
+
+fn quads() {
+    let mut world = HittableList::new();
+
+    // Materials
+    let left_red: Rc<Lambertian>     = Rc::new(Lambertian::from_color(&Color::from_xyz(1., 0.2, 0.2)));
+    let back_green: Rc<Lambertian>   = Rc::new(Lambertian::from_color(&Color::from_xyz(0.2, 1., 0.2)));
+    let right_blue: Rc<Lambertian>   = Rc::new(Lambertian::from_color(&Color::from_xyz(0.2, 0.2, 1.)));
+    let upper_orange: Rc<Lambertian> = Rc::new(Lambertian::from_color(&Color::from_xyz(1., 0.5, 0.)));
+    let lower_teal: Rc<Lambertian>   = Rc::new(Lambertian::from_color(&Color::from_xyz(0.2, 0.8, 0.8)));
+
+    // Quads
+    world.add(Rc::new(Quad::new(&Point::from_xyz(-3., -2., 5.), &Vec3::from_xyz(0., 0., -4.), &Vec3::from_xyz(0., 4., 0.), &left_red)));
+    world.add(Rc::new(Quad::new(&Point::from_xyz(-2., -2., 0.), &Vec3::from_xyz(4., 0., 0.), &Vec3::from_xyz(0., 4., 0.), &back_green)));
+    world.add(Rc::new(Quad::new(&Point::from_xyz(3., -2., 1.),  &Vec3::from_xyz(0., 0., 4.), &Vec3::from_xyz(0., 4., 0.), &right_blue)));
+    world.add(Rc::new(Quad::new(&Point::from_xyz(-2., 3., 1.),  &Vec3::from_xyz(4., 0., 0.), &Vec3::from_xyz(0., 0., 4.), &upper_orange)));
+    world.add(Rc::new(Quad::new(&Point::from_xyz(-2., -3., 5.), &Vec3::from_xyz(4., 0., 0.), &Vec3::from_xyz(0., 0., -4.), &lower_teal)));
+
+    let mut cam: Camera = Camera::default();
+
+    cam.aspect_ratio = 1.;
+    cam.image_width = 400;
+    cam.samples_per_pixel = 200;
+    cam.max_depth = 50;
+
+    cam.vfov_deg = 80.;
+    cam.lookfrom = Point::from_xyz(0., 0., 9.);
+    cam.lookat = Point::zero();
+    cam.view_up = Vec3::from_xyz(0., 1., 0.);
+
+    cam.defocus_angle = 0.;
+
+    cam.render(&world, "quads");
+}
+
 fn main() {
-    match 1 {
+    match 5 {
         1 => bouncing_spheres(),
         2 => checkered_spheres(),
         3 => earth(),
+        4 => perlin_spheres(),
+        5 => quads(),
         _ => panic!("Choose a valid function")
     }
 }

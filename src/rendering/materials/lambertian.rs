@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::{geometry::HitRecord, math::{Ray, Vec3, Vec3Like as _}, rendering::{Color, materials::Material, textures::{SolidColor, Texture}}};
+use crate::{geometry::HitRecord, math::{Ray, Vec3, Vec3Like as _}, rendering::{Color, materials::Material, textures::{SolidColorTexture, Texture}}};
 
 pub(crate) struct Lambertian {
     tex: Rc<dyn Texture>
@@ -22,7 +22,7 @@ impl Material for Lambertian {
 
 impl Default for Lambertian {
     fn default() -> Lambertian {
-        Lambertian { tex: Rc::new(SolidColor::new(Color::zero())) }
+        Lambertian { tex: Rc::new(SolidColorTexture::new(Color::zero())) }
     }
 }
 
@@ -32,6 +32,6 @@ impl Lambertian {
     }
 
     pub(crate) fn from_color(albedo: &Color) -> Lambertian {
-        Lambertian {tex: Rc::new(SolidColor::new(*albedo))}
+        Lambertian {tex: Rc::new(SolidColorTexture::new(*albedo))}
     }
 }

@@ -69,7 +69,7 @@ impl Hittable for Sphere {
 
         let outward_normal: Vec3 = (r.at(root) - current_center) / self.radius;
         let (u, v) = Self::get_uv(&outward_normal.to::<Point>());
-        let mut hit_record: HitRecord = HitRecord::from_ray(r, root, outward_normal, self.mat.clone(), u, v);
+        let mut hit_record: HitRecord = HitRecord::from_ray(r, root, &outward_normal, &self.mat, u, v);
         hit_record.t = root;
         hit_record.p = r.at(root);
         hit_record.set_face_normal(r, &outward_normal);
