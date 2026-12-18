@@ -33,7 +33,7 @@ impl Default for Metal {
 }
 
 impl Metal {
-    pub(crate) fn new(albedo: &Color, fuzz: f64) -> Metal {
-        Metal{albedo: *albedo, fuzz}
+    pub(crate) fn new(albedo: Color, fuzz: f64) -> Metal {
+        Metal{albedo, fuzz}
     }
 }

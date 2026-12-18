@@ -7,7 +7,7 @@ pub(crate) struct NoiseTexture {
 
 impl Texture for NoiseTexture {
     fn value(&self, u: f64, v: f64, p: &Point) -> Color {
-        Color::from_xyz(0.4, 0.1, 0.) * 0.5 * (1. + (self.scale * p.z() + self.noise.turbulence(&p, 7)).sin())
+        Color::from_value(1.) * 0.5 * (1. + (self.scale * p.z() + 10. * self.noise.turbulence(&p, 7)).sin())
     }
 }
 

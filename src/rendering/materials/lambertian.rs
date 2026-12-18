@@ -27,11 +27,11 @@ impl Default for Lambertian {
 }
 
 impl Lambertian {
-    pub(crate) fn new<T: Texture + 'static>(tex: &Rc<T>) -> Lambertian {
-        Lambertian {tex: tex.clone()}
+    pub(crate) fn new<T: Texture + 'static>(tex: Rc<T>) -> Lambertian {
+        Lambertian {tex}
     }
 
-    pub(crate) fn from_color(albedo: &Color) -> Lambertian {
-        Lambertian {tex: Rc::new(SolidColorTexture::new(*albedo))}
+    pub(crate) fn from_color(albedo: Color) -> Lambertian {
+        Lambertian {tex: Rc::new(SolidColorTexture::new(albedo))}
     }
 }

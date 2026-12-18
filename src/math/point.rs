@@ -28,4 +28,6 @@ impl_sub_vec3like!(Point, Point => Vec3);
 impl_scalar_mul_vec3like!(Point);
 impl_scalar_mul_assign_vec3like!(Point);
 
+impl_scalar_div_vec3like!(Point);
+
 impl_display_vec3like!(Point);

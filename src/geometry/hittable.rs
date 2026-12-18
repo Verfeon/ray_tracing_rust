@@ -20,9 +20,9 @@ impl HitRecord {
         HitRecord{p, normal, mat , t, u, v, front_face}
     }
 
-    pub(crate) fn from_ray(r: &Ray, t: f64, outward_normal: &Vec3, mat: &Rc<dyn Material>, u: f64, v: f64) -> HitRecord {
-        let mut rec: HitRecord = HitRecord{p: r.at(t), normal: *outward_normal, mat: mat.clone(), t, u, v, front_face: true};
-        rec.set_face_normal(r, outward_normal);
+    pub(crate) fn from_ray(r: &Ray, t: f64, outward_normal: Vec3, mat: Rc<dyn Material>, u: f64, v: f64) -> HitRecord {
+        let mut rec: HitRecord = HitRecord{p: r.at(t), normal: outward_normal, mat, t, u, v, front_face: true};
+        rec.set_face_normal(r, &outward_normal);
         rec
     }
 

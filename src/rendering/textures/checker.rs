@@ -24,7 +24,7 @@ impl CheckerTexture {
         CheckerTexture { inv_scale: 1./scale, even, odd }
     }
 
-    pub(crate) fn with_color(scale: f64, c1: &Color, c2: &Color) -> CheckerTexture {
-        CheckerTexture { inv_scale: 1./scale, even: Rc::new(SolidColorTexture::new(*c1)), odd: Rc::new(SolidColorTexture::new(*c2)) }
+    pub(crate) fn with_color(scale: f64, c1: Color, c2: Color) -> CheckerTexture {
+        CheckerTexture { inv_scale: 1./scale, even: Rc::new(SolidColorTexture::new(c1)), odd: Rc::new(SolidColorTexture::new(c2)) }
     }
 }

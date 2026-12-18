@@ -27,6 +27,8 @@ pub(crate) struct Camera {
     pub(crate) defocus_angle: f64,
     /// Distance from camera lookfrom point to plane of perfect focus
     pub(crate) focus_dist: f64,  
+    /// Scene background color
+    pub(crate) background: Color,
 
     /// Rendered image height
     image_height: i32,                      
@@ -56,7 +58,7 @@ impl Default for Camera {
     fn default() -> Camera {
         Camera{aspect_ratio: 16./9., image_width: 400, samples_per_pixel: 100, max_depth: 50, 
             vfov_deg: 90., lookfrom: Point::zero(), lookat: Point::from_xyz(0., 0., -1.), view_up: Vec3::from_xyz(0., 1., 0.),
-            defocus_angle: 0., focus_dist: 10., image_height: 1, pixel_samples_scale: 0., center: Point::zero(), 
+            defocus_angle: 0., focus_dist: 10., background: Color::from_xyz(0.7, 0.8, 1.), image_height: 1, pixel_samples_scale: 0., center: Point::zero(), 
             pixel00_loc: Point::zero(), pixel_delta_u: Vec3::zero(), pixel_delta_v: Vec3::zero(),
             u: Vec3::zero(), v: Vec3::zero(), w: Vec3::zero(), defocus_disk_u: Vec3::zero(), defocus_disk_v: Vec3::zero()
         }
@@ -74,7 +76,7 @@ impl Camera {
 
         // Determine viewport dimensions
         let theta: f64 = deg2rad(self.vfov_deg);
-        let h = (theta/2.).tan();
+        let h: f64 = (theta/2.).tan();
         let viewport_height: f64 = 2. * h * self.focus_dist;
         let viewport_width:f64 = viewport_height * (self.image_width as f64/self.image_height as f64);
 
@@ -101,22 +103,25 @@ impl Camera {
         self.defocus_disk_v = self.v * defocus_radius;
     }
 
-    fn ray_color(r: &Ray, depth: i32, world: &dyn Hittable) -> Color {
+    fn ray_color(&self, r: &Ray, depth: i32, world: &dyn Hittable) -> Color {
         if depth <= 0 {
             return Color::zero();
         }
 
-        if let Some(hit_record) = world.hit(r, &Interval::new(0.001, INFINITY)) {
-            let attenuation: &mut Color = &mut Color::zero();
-            if let Some(scattered) = hit_record.mat.scatter(r, &hit_record, attenuation) {
-                return *attenuation * Camera::ray_color(&scattered, depth-1, world);
-            }
-            return Color::zero();
-        }
+        let Some(hit_record) = world.hit(r, &Interval::new(0.001, INFINITY)) else {
+            return self.background;
+        };
 
-        let unit_direction = r.direction().normalize();
-        let a = 0.5 * (unit_direction.y() + 1.0);
-        (1.0 - a) * Color::from_xyz(1.0, 1.0, 1.0) + a * Color::from_xyz(0.5, 0.7, 1.0)
+        let attenuation: &mut Color = &mut Color::zero();
+        let color_from_emission: Color = hit_record.mat.emitted(hit_record.u, hit_record.v, &hit_record.p);
+
+        let Some(scattered) = hit_record.mat.scatter(r, &hit_record, attenuation) else {
+            return color_from_emission;
+        };
+        
+        let color_from_scatter: Color = *attenuation * self.ray_color(&scattered, depth-1, world);
+        
+        color_from_emission + color_from_scatter
     }
 
     fn get_ray(&self, i: i32, j: i32) -> Ray {
@@ -145,10 +150,6 @@ impl Camera {
         self.center + (p.x() * self.defocus_disk_u) + (p.y() * self.defocus_disk_v)
     }
 
-    pub(crate) fn new(aspect_ratio: f64, image_width: i32, samples_per_pixel: i32, max_depth: i32, vfov_deg: f64) -> Camera {
-        Camera{aspect_ratio, image_width, samples_per_pixel, max_depth, vfov_deg, ..Self::default()}
-    }
-
     pub(crate) fn render(&mut self, world: &dyn Hittable, filename: &str) {
         self.initialize();
 
@@ -162,7 +163,7 @@ impl Camera {
                 let mut pixel_color: Color = Color::zero();
                 for _sample in 0..self.samples_per_pixel {
                     let r: Ray = self.get_ray(i, j);
-                    pixel_color += Self::ray_color(&r, self.max_depth, world);
+                    pixel_color += self.ray_color(&r, self.max_depth, world);
                 }
 
                 write_color(&file, &(pixel_color * self.pixel_samples_scale));
